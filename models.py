@@ -73,6 +73,7 @@ def download(repo: str, file: str):
     target = os.path.join(MODELS_DIR, repo.replace("/", "__"))
     print(f"Downloading {repo}/{file} -> {target}")
     hf_hub_download(repo_id=repo, filename=file, local_dir=target)
+    volume.commit() 
     print("Done.")
 
 

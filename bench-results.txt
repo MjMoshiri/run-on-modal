@@ -1,0 +1,13 @@
+Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q6_K_P.gguf  (2026-07-12 15:30)
+GPU         load s  ttft ms   tok/s   tok/s x4  notes
+L40S          16.2      301   156.8      293.9
+A100          72.5      615   126.5      182.3
+
+Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-Q6_K_P.gguf  (2026-07-12 15:37)
+GPU         load s  ttft ms   tok/s   tok/s x4  notes
+A10              -        -       -          -  skipped: model 29 GiB > 22 GiB VRAM
+
+Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-IQ4_NL.gguf  (2026-07-12 15:46)
+GPU         load s  ttft ms   tok/s   tok/s x4  notes
+A10           21.0      659   125.8      176.3
+
