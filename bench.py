@@ -33,7 +33,7 @@ image = modal.Image.from_registry(
 
 
 @app.function(image=image, volumes={MODELS_DIR: volume}, timeout=30 * 60)
-def bench(file: str):
+def bench(file: str, draft: str = ""):
     import json
     import subprocess
     import tempfile
@@ -68,12 +68,16 @@ def bench(file: str):
     if size_mib > vram_mib * 0.95:
         return {"status": "skipped", "note": f"model {size_mib / 1024:.0f} GiB > {vram_mib / 1024:.0f} GiB VRAM"}
 
+    cmd = ["/app/llama-server", "-m", str(path), "-ngl", "999", "-fa", "on",
+           "-c", "16384", "--parallel", str(PARALLEL), "--port", str(PORT)]
+    if draft:
+        draft_path = next(Path(MODELS_DIR).rglob(draft), None)
+        if draft_path is None:
+            raise SystemExit(f"draft '{draft}' not in volume '{VOLUME_NAME}'")
+        cmd += ["-md", str(draft_path), "--spec-type", "draft-mtp"]
+
     log = tempfile.NamedTemporaryFile("w+", suffix=".log", delete=False)
-    proc = subprocess.Popen(
-        ["/app/llama-server", "-m", str(path), "-ngl", "999",
-         "-c", "16384", "--parallel", str(PARALLEL), "--port", str(PORT)],
-        stdout=log, stderr=subprocess.STDOUT,
-    )
+    proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
     t0 = time.time()
     while True:
         if proc.poll() is not None:
@@ -109,12 +113,12 @@ def bench(file: str):
 
 
 @app.local_entrypoint()
-def main(model: str, gpus: str = "A10,L40S", out: str = "bench-results.txt"):
+def main(model: str, draft: str = "", gpus: str = "A10,L40S", out: str = "bench-results.txt"):
     import datetime
 
-    calls = {g.strip(): bench.with_options(gpu=g.strip()).spawn(model) for g in gpus.split(",") if g.strip()}
+    calls = {g.strip(): bench.with_options(gpu=g.strip()).spawn(model, draft) for g in gpus.split(",") if g.strip()}
     lines = [
-        f"{model}  ({datetime.datetime.now():%Y-%m-%d %H:%M})",
+        f"{model}{f'  + draft {draft} (spec-type draft-mtp)' if draft else ''}  ({datetime.datetime.now():%Y-%m-%d %H:%M})",
         f"{'GPU':<10} {'load s':>7} {'ttft ms':>8} {'tok/s':>7} {f'tok/s x{PARALLEL}':>10}  notes",
     ]
     for gpu, call in calls.items():

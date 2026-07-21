@@ -11,3 +11,13 @@ Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-IQ4_NL.gguf  (2026-07-12 15:46)
 GPU         load s  ttft ms   tok/s   tok/s x4  notes
 A10           21.0      659   125.8      176.3
 
+Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf  + draft mtp-gemma-4-26B-A4B-it.gguf (spec-type draft-mtp)  (2026-07-20 20:55)
+GPU         load s  ttft ms   tok/s   tok/s x4  notes
+A10           60.3      889   131.1      188.0
+L40S          12.0      296   244.9      378.2
+
+Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf  (2026-07-20 20:55)
+GPU         load s  ttft ms   tok/s   tok/s x4  notes
+A10           20.3      732    86.8      143.4
+L40S          28.1      263   133.2      267.0
+
