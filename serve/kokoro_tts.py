@@ -37,6 +37,7 @@ image = (
     volumes={"/models": volume},
     secrets=[modal.Secret.from_name("llama-api-key")],
     scaledown_window=300,
+    max_containers=1,  # ~100x realtime per container; don't autoscale extra A10s
 )
 @modal.concurrent(max_inputs=4)
 @modal.asgi_app()
