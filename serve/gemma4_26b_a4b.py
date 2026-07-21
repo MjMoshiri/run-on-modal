@@ -75,6 +75,9 @@ def serve():
         "--cache-type-k", "q8_0",
         "--cache-type-v", "q8_0",
         "--jinja",  # real chat template -> proper tool calling for agents
+        # this build thinks by default, burning 2-7x output tokens on hidden
+        # reasoning; batch text-cleaning doesn't need it
+        "--reasoning-budget", "0",
         *SAMPLING,
         "--host", "0.0.0.0",
         "--port", str(PORT),
