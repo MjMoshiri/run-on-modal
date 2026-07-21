@@ -26,8 +26,8 @@ MODEL = (
 DRAFT = "HauhauCS__Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP/mtp-gemma-4-26B-A4B-it.gguf"
 ALIAS = "gemma4-26b-a4b"
 GPU = "A10"
-CTX = 32768  # total KV budget, split across --parallel slots
-PARALLEL = 2
+CTX = 32768  # total KV budget, split across --parallel slots (8k per slot)
+PARALLEL = 4
 # HauhauCS-recommended sampling for this build (model's HF page);
 # requests can still override per-call
 SAMPLING = ["--temp", "0.6", "--top-p", "0.9", "--top-k", "64",
@@ -50,8 +50,11 @@ image = modal.Image.from_registry(
     volumes={"/models": volume},
     secrets=[modal.Secret.from_name("llama-api-key")],
     scaledown_window=300,
+    max_containers=3,  # batch cleaning jobs can fan out; bounded A10 spend
 )
-@modal.concurrent(max_inputs=8)
+# match llama-server --parallel so extra load scales out instead of queueing
+# behind a full container
+@modal.concurrent(max_inputs=4)
 @modal.web_server(PORT, startup_timeout=300)
 def serve():
     import os
