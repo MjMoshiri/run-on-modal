@@ -33,11 +33,11 @@ ALIAS = "qwen3.8-27b"
 GPU = "A10"
 CTX = 32768  # total KV budget, split across --parallel slots (16k per slot)
 PARALLEL = 2
-# HauhauCS-recommended thinking-mode sampling for this build (model's HF card);
-# requests can still override per-call. Non-thinking preset from the card is
-# temp 0.7 / top-p 0.80 / presence-penalty 1.5.
-SAMPLING = ["--temp", "1.0", "--top-p", "0.95", "--top-k", "20",
-            "--min-p", "0", "--presence-penalty", "0"]
+# HauhauCS-recommended non-thinking (instruct) sampling for this build
+# (model's HF card); requests can still override per-call. Thinking is
+# disabled below via --reasoning off.
+SAMPLING = ["--temp", "0.7", "--top-p", "0.80", "--top-k", "20",
+            "--min-p", "0", "--presence-penalty", "1.5"]
 # ------------------------------------------------------------------------------
 
 PORT = 8080
@@ -78,6 +78,12 @@ def serve():
         "--cache-type-k", "q8_0",
         "--cache-type-v", "q8_0",
         "--jinja",  # real chat template -> proper tool calling for agents
+        # this build thinks by default, burning extra output tokens on hidden
+        # reasoning; disable it server-wide. (In this llama.cpp build
+        # --reasoning-budget 0 is ignored and --chat-template-kwargs
+        # enable_thinking is deprecated; --reasoning off is the live switch.)
+        # Requests can still opt back in per-call with "/think".
+        "--reasoning", "off",
         *SAMPLING,
         "--host", "0.0.0.0",
         "--port", str(PORT),
