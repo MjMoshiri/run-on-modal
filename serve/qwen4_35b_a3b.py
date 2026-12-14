@@ -1,6 +1,6 @@
 """
-Qwen4-35B-A3B Uncensored (AtomicChat v6, AD-IQ3_S) + Repair LoRA on an L40S,
-as an OpenAI-compatible endpoint with llama-server's built-in chat UI at /.
+Qwen4-35B-A3B Uncensored (AtomicChat v6, AD-IQ3_S) + Repair LoRA + vision on an
+L40S, as an OpenAI-compatible endpoint with llama-server's built-in chat UI at /.
 
   modal deploy serve/qwen4_35b_a3b.py
 
@@ -11,6 +11,8 @@ The IQ3_S build is two shards (~31 GB total; shard 2 is the per-layer n-gram
 table), too big for an A10's 24 GB, so this runs on a 48 GB L40S. Open shard 1
 and llama.cpp finds shard 2 next to it. The Repair LoRA is the rank-8 adapter
 the model card pairs with the v6 GGUFs (fewer tokens, slightly better scores).
+The mmproj file adds image input: attach pictures in the chat UI, or send
+OpenAI-style image_url parts to /v1/chat/completions.
 
 Chat UI: open the deployed URL in a browser, then paste the API key into the
 UI's Settings (gear icon) once. The API itself (/v1/chat/completions,
@@ -26,6 +28,8 @@ APP_NAME = "serve-qwen4-35b-a3b"
 REPO_DIR = "AtomicChat__Qwen4-35B-A3B-Uncensored-GGUF"
 MODEL = f"{REPO_DIR}/Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf"
 LORA = f"{REPO_DIR}/Qwen4-35B-A3B-Uncensored-Repair-LoRA.gguf"
+# vision projector: lets the chat UI / API take images (~0.9 GB)
+MMPROJ = f"{REPO_DIR}/mmproj-Qwen4-35B-A3B-F16.gguf"
 ALIAS = "qwen4-35b-a3b-uncensored"
 GPU = "L40S"
 CTX = 65536  # total KV budget, split across --parallel slots (32k per slot)
@@ -62,6 +66,7 @@ def serve():
         "/app/llama-server",
         "-m", f"/models/{MODEL}",
         "--lora", f"/models/{LORA}",
+        "--mmproj", f"/models/{MMPROJ}",
         "--alias", ALIAS,
         "-ngl", "999",
         "-c", str(CTX),
